@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ტექნო სითი 2022 — მობილურების კატალოგი</title>
+  <style>
+    :root{
+      --bg:#0f1115; --card:#151822; --muted:#a7b0c0; --text:#e6ebf4; --accent:#5eead4; --accent2:#60a5fa; --danger:#f87171; --ok:#34d399;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#0c0f14,#11151d);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif}
+    .container{max-width:1200px;margin:0 auto;padding:20px}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 0}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--accent2),var(--accent));display:grid;place-items:center;font-weight:800;color:#0b1020}
+    .brand h1{font-size:20px;margin:0}
+    .toolbar{display:grid;grid-template-columns:1.2fr .9fr .9fr .8fr;gap:10px}
+    .control{background:var(--card);border:1px solid #232836;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:8px}
+    .control input,.control select{width:100%;background:transparent;border:none;outline:none;color:var(--text);font-size:14px}
+    .control label{font-size:12px;color:var(--muted)}
+    .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    .panel{background:var(--card);border:1px solid #232836;border-radius:16px;padding:12px}
+    .panel h3{margin:0 0 8px 0;font-size:14px;color:#cbd5e1}
+    .brands{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #232836;background:#121622;padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer;user-select:none}
+    .chip input{accent-color:#22d3ee}
+    .range{display:flex;gap:8px}
+    .range input{width:100%;background:#0e121a;border:1px solid #232836;border-radius:10px;padding:8px;color:var(--text)}
+    .grid{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    @media (max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)} .toolbar{grid-template-columns:1fr 1fr}}
+    @media (max-width:720px){.grid{grid-template-columns:repeat(2,1fr)} .filters{grid-template-columns:1fr} .toolbar{grid-template-columns:1fr}}
+    @media (max-width:460px){.grid{grid-template-columns:1fr}}
+    .card{position:relative;background:linear-gradient(180deg,#121622,#0f131b);border:1px solid #232836;border-radius:18px;overflow:hidden}
+    .thumb{height:180px;background:#0b0f16;display:grid;place-items:center}
+    .thumb img{max-width:80%;max-height:160px;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+    .pad{padding:12px}
+    .title{font-size:14px;line-height:1.3;margin:0 0 6px}
+    .meta{display:flex;gap:8px;flex-wrap:wrap}
+    .badge{font-size:11px;color:#cbd5e1;background:#0b1220;border:1px dashed #22324a;border-radius:8px;padding:4px 8px}
+    .price{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+    .price .now{font-weight:800;font-size:18px;color:var(--accent)}
+    .price .old{font-size:12px;color:#94a3b8;text-decoration:line-through}
+    .cta{margin-top:10px;display:flex;gap:8px}
+    button.btn{flex:1;background:linear-gradient(135deg,var(--accent2),var(--accent));border:none;color:#0b1020;font-weight:700;padding:10px 12px;border-radius:12px;cursor:pointer}
+    .ghost{background:transparent;border:1px solid #2a3345;color:#cbd5e1}
+    .ribbon{position:absolute;inset:auto 0 0 auto;background:linear-gradient(135deg,#22d3ee,#34d399);color:#07131a;font-size:11px;font-weight:800;padding:6px 10px;border-top-left-radius:12px}
+    .stock{position:absolute;left:8px;top:8px;font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid #2a3345;background:#0d1421}
+    .stock.ok{color:var(--ok)}
+    .stock.no{color:var(--danger)}
+    .topbar{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+    .count{font-size:13px;color:#cbd5e1}
+    .pagination{display:flex;gap:6px;align-items:center}
+    .pagination button{background:#0f141f;border:1px solid #2a3345;color:#cbd5e1;padding:8px 10px;border-radius:10px;cursor:pointer}
+    .pagination .active{background:linear-gradient(135deg,#1f2937,#0f141f);border-color:#3b4254}
+    footer{margin:30px 0 10px;color:#94a3b8;font-size:12px;text-align:center}
+    .muted{color:#94a3b8}
+    .small{font-size:12px}
+    /* მოკლე ინსტრუქცია ბლოკში (ჩანს ზედა ნაწილში) */
+    .help{margin:10px 0;padding:10px 12px;border:1px dashed #2a3345;border-radius:14px;background:#0e1420;color:#cbd5e1;font-size:13px}
+    .help code{background:#0b0f16;border:1px solid #232836;padding:2px 6px;border-radius:8px;color:#e2e8f0}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">TS</div>
+        <div>
+          <h1>ტექნო სითი 2022 — მობილურები</h1>
+          <div class="small muted">რუსთაველის 106 · ქობულეთი · ☎ 558 141 491</div>
+        </div>
+      </div>
+    </header>
+
+   
+
+    <!-- ძიება / ფილტრები / სორტი -->
+    <div class="toolbar">
+      <div class="control"><label>ძიება</label><input id="q" type="search" placeholder="მაგ: iPhone 13, 128GB, შავი"></div>
+      <div class="control"><label>სორტირება</label>
+        <select id="sort">
+          <option value="default">ნაგულისხმევი</option>
+          <option value="price-asc">ფასი ↑</option>
+          <option value="price-desc">ფასი ↓</option>
+          <option value="rating-desc">რეიტინგი ↓</option>
+          <option value="newest">ახალი თავიდან</option>
+        </select>
+      </div>
+      <div class="control"><label>მინ. ფასი ₾</label><input id="minPrice" type="number" placeholder="0"></div>
+      <div class="control"><label>მაქс. ფასი ₾</label><input id="maxPrice" type="number" placeholder="5000"></div>
+    </div>
+
+    <div class="filters">
+      <div class="panel">
+        <h3>ბრენდები</h3>
+        <div id="brandList" class="brands"></div>
+      </div>
+      <div class="panel">
+        <h3>საჩვენებელი რაოდენობა</h3>
+        <div class="range">
+          <input id="perPage" type="number" min="4" max="40" step="4" value="12" />
+          <button class="btn ghost" id="resetBtn">გასუფთავება</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar">
+      <div class="count" id="count"></div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+
+    <footer>
+      © <span id="year"></span> Techno City 2022 · ეს არის სტატიკური ერთფაილიანი კატალოგი (ინტერნეტის გარეშე მუშაობს)
+    </footer>
+  </div>
+
+  <script>
+    // ===== პროდუქციის სია (ჩაასწორე აქ) =====
+    // შეგიძლია დაამატო/წაშლო ობიექტები. სურათად შეგიძლია გამოიყენო საკუთარი URL ან images/iphone13.png და ა.შ.
+    const PRODUCTS = [
+      {
+        id: 1,
+        title: "Apple iPhone 13 256GB (Midnight 91%)",
+        brand: "Apple",
+        price: 1290,
+        oldPrice: 1350,
+        storage: "256GB",
+        color: "შავი",
+        image: "https://myline.ge/image/cache/webp/catalog/easyphoto/63/img-1321-webp-1-800x800.webp",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+      {
+        id: 2,
+        title: "Apple iPhone 13 128GB (red 95%)",
+        brand: "Apple",
+        price: 1290,
+        oldPrice: 1350,
+        storage: "128GB",
+        ram: "6GB",
+        color: "წითელი",
+        image: "https://myline.ge/image/cache/webp/catalog/easyphoto/716/img-1324-webp-2-800x800.webp",
+        rating: 4.7,
+        inStock: true,
+        tags: ["ახალი","ჰიტი"]
+      },
+      {
+        id: 3,
+        title: "Apple iPhone 12 Pro 128GB 98% (white)",
+        brand: "Apple",
+        price: 1200,
+        oldPrice: 1280,
+        storage: "128GB",
+        ram: "4GB",
+        color: "შავი",
+        image: "https://wefix.co.za/cdn/shop/products/iPhone-12-Pro-Max-White_1.png?v=1738836423&width=580",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+      {
+        id: 4,
+        title: "Apple iPhone 12 Pro 128GB (blue 100%)",
+        brand: "Apple",
+        price: 1250,
+        oldPrice: 1380,
+        storage: "128GB",
+        ram: "4GB",
+        color: "შავი",
+        image: "https://wefix.co.za/cdn/shop/products/iPhone-12-Pro-Max-Blue_9540400a-c171-416d-8eb0-8fb239850cf9.png?v=1738836418&width=1900",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+      {
+        id: 5,
+        title: "Apple iPhone 12pro 256GB (blue 93%)",
+        brand: "Apple",
+        price: 1300,
+        oldPrice: 1380,
+        storage: "256GB",
+        ram: "4GB",
+        color: "blue",
+        image: "https://wefix.co.za/cdn/shop/products/iPhone-12-Pro-Max-Blue_9540400a-c171-416d-8eb0-8fb239850cf9.png?v=1738836418&width=1900",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+      {
+        id: 6,
+        title: "Apple iPhone 12 Pro 128GB (black 98%)",
+        brand: "Apple",
+        price: 1300,
+        oldPrice: 1380,
+        storage: "128GB",
+        ram: "8GB",
+        color: "black",
+        image: "https://mmarket.ge/files/products/xuJonwfoXrfHkQ7DXV8uq5eXjaX8s4.png",
+        rating: 4.9,
+        inStock: true,
+        tags: ["პრემიუმი"]
+      },
+      {
+        id: 7,
+        title: "Apple iPhone 13 Pro 128GB (siera blue 87%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "siera blue",
+        image: "https://wefix.co.za/cdn/shop/files/image_1_6780b1c3-7d7d-4a83-945a-21b648c1bb44.png?v=1712916942&width=1900",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+      {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 9,
+        title: "Apple iPhone 11pro 64GB (black 92%)",
+        brand: "Apple",
+        price: 900,
+        oldPrice: 950,
+        storage: "64GB",
+        ram: "4GB",
+        color: "black",
+        image: "https://wefix.co.za/cdn/shop/products/iphone-11-pro-Max_33120953-308d-4c06-82a0-241e19b3bd71.png?v=1702541553&width=1900",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+	  {
+        id: 8,
+        title: "Apple iPhone 13pro 128GB (alpine green 94%)",
+        brand: "Apple",
+        price: 1500,
+        oldPrice: 1590,
+        storage: "128GB",
+        ram: "4GB",
+        color: "gray",
+        image: "https://dutchcell.nl/cdn/shop/products/2004968564_a5d0bb59-ded7-4e4a-bb73-1caa8ca0b04a.png?v=1676459843.",
+        rating: 4.8,
+        inStock: true,
+        tags: ["ბესტსელერი","გარანტია 3თ"]
+      },
+    ];
+	
+
+    // ===== კატალოგის ლოგიკა =====
+    const state = {
+      q: "",
+      sort: "default",
+      minPrice: "",
+      maxPrice: "",
+      brands: new Set(),
+      page: 1,
+      perPage: 12
+    };
+
+    const el = (id) => document.getElementById(id);
+    const grid = el('grid');
+    const countEl = el('count');
+    const paginationEl = el('pagination');
+
+    // UI listeners
+    el('q').addEventListener('input', (e)=>{state.q=e.target.value.toLowerCase(); state.page=1; render()});
+    el('sort').addEventListener('change', (e)=>{state.sort=e.target.value; render()});
+    el('minPrice').addEventListener('input', (e)=>{state.minPrice=e.target.value; state.page=1; render()});
+    el('maxPrice').addEventListener('input', (e)=>{state.maxPrice=e.target.value; state.page=1; render()});
+    el('perPage').addEventListener('input', (e)=>{const v=+e.target.value||12; state.perPage=Math.max(4,Math.min(48,v)); state.page=1; render()});
+    el('resetBtn').addEventListener('click',()=>{state.q=""; el('q').value=""; state.sort='default'; el('sort').value='default'; state.minPrice=""; el('minPrice').value=""; state.maxPrice=""; el('maxPrice').value=""; state.brands.clear(); document.querySelectorAll('.chip input').forEach(i=>i.checked=false); state.page=1; render();});
+
+    // დინამიურად ავაგოთ ბრენდები
+    const brands = [...new Set(PRODUCTS.map(p=>p.brand))].sort();
+    const brandList = el('brandList');
+    brands.forEach(b=>{
+      const id = 'b_' + b.replace(/\s+/g,'_');
+      const chip = document.createElement('label');
+      chip.className='chip';
+      chip.innerHTML = `<input type="checkbox" id="${id}"> ${b}`;
+      chip.querySelector('input').addEventListener('change',(e)=>{
+        if(e.target.checked) state.brands.add(b); else state.brands.delete(b); state.page=1; render();
+      });
+      brandList.appendChild(chip);
+    });
+
+    function formatPrice(n){return `₾${n.toLocaleString('ka-GE')}`}
+
+    function applyFilters(list){
+      let out = [...list];
+      if(state.q){ out = out.filter(p => (p.title+" "+p.brand+" "+p.storage+" "+(p.color||"")).toLowerCase().includes(state.q)); }
+      if(state.minPrice!=="") out = out.filter(p=>p.price >= +state.minPrice);
+      if(state.maxPrice!=="") out = out.filter(p=>p.price <= +state.maxPrice);
+      if(state.brands.size) out = out.filter(p=>state.brands.has(p.brand));
+      switch(state.sort){
+        case 'price-asc': out.sort((a,b)=>a.price-b.price); break;
+        case 'price-desc': out.sort((a,b)=>b.price-a.price); break;
+        case 'rating-desc': out.sort((a,b)=>b.rating-a.rating); break;
+        case 'newest': out.sort((a,b)=>b.id-a.id); break;
+        default: out.sort((a,b)=>a.brand.localeCompare(b.brand)||a.price-b.price); break;
+      }
+      return out;
+    }
+
+    function paginate(list){
+      const start = (state.page-1)*state.perPage;
+      return list.slice(start, start+state.perPage);
+    }
+
+    function render(){
+      const filtered = applyFilters(PRODUCTS);
+      const pageItems = paginate(filtered);
+      countEl.textContent = `${filtered.length} შედეგი • გვერდი ${state.page}/${Math.max(1,Math.ceil(filtered.length/state.perPage))}`;
+      grid.innerHTML = pageItems.map(cardHTML).join('');
+      renderPagination(Math.ceil(filtered.length/state.perPage));
+    }
+
+    function cardHTML(p){
+      const off = p.oldPrice && p.oldPrice>p.price ? Math.round((1 - p.price/p.oldPrice)*100) : 0;
+      return `
+        <div class="card">
+          <div class="stock ${p.inStock? 'ok':'no'}">${p.inStock? 'მარაგშია':'ჯერჯერობით აღარ არის'}</div>
+          ${off? `<div class="ribbon">-${off}%</div>`: ''}
+          <div class="thumb"><img src="${p.image}" alt="${escapeHtml(p.title)}"></div>
+          <div class="pad">
+            <h3 class="title">${escapeHtml(p.title)}</h3>
+            <div class="meta">
+              <span class="badge">${p.brand}</span>
+              ${p.storage? `<span class="badge">${p.storage}</span>`:''}
+              ${p.ram? `<span class="badge">${p.ram}</span>`:''}
+              ${p.color? `<span class="badge">${p.color}</span>`:''}
+              <span class="badge">⭐ ${p.rating.toFixed(1)}</span>
+            </div>
+            <div class="price">
+              <div class="now">${formatPrice(p.price)}</div>
+              ${p.oldPrice? `<div class="old">${formatPrice(p.oldPrice)}</div>`:''}
+            </div>
+            <div class="cta">
+              <button class="btn" onclick="callNow(${p.id})">დარეკვა</button>
+              <button class="btn ghost" onclick="shareItem(${p.id})">გაზიარება</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderPagination(pages){
+      paginationEl.innerHTML = '';
+      if(pages<=1){ return; }
+      const prev = document.createElement('button');
+      prev.textContent = '←';
+      prev.onclick = ()=>{ if(state.page>1){ state.page--; render(); } };
+      paginationEl.appendChild(prev);
+
+      for(let i=1;i<=pages;i++){
+        const b = document.createElement('button');
+        b.textContent = i;
+        if(i===state.page) b.classList.add('active');
+        b.onclick = ()=>{ state.page=i; render(); };
+        paginationEl.appendChild(b);
+      }
+
+      const next = document.createElement('button');
+      next.textContent = '→';
+      next.onclick = ()=>{ if(state.page<pages){ state.page++; render(); } };
+      paginationEl.appendChild(next);
+    }
+
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, s=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[s]));
+    }
+
+    function callNow(id){
+      const p = PRODUCTS.find(x=>x.id===id);
+      window.location.href = 'tel:+995558141491';
+      console.log('Calling about', p?.title);
+    }
+
+    async function shareItem(id){
+      const p = PRODUCTS.find(x=>x.id===id);
+      const text = `${p.title} — ფასი: ₾${p.price}\nტექნო სითი 2022 · ქობულეთი, რუსთაველის 106 · 558 141 491`;
+      const shareData = { title: p.title, text, url: location.href };
+      try{
+        if(navigator.share){ await navigator.share(shareData); }
+        else{ await navigator.clipboard.writeText(text); alert('ტექსტი დაკოპირდა. ჩასვი ჩატში ან ფეისბუქში.'); }
+      }catch(e){ console.log(e); }
+    }
+
+    // footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // საწყისი რენდერი
+    render();
+  </script>
+</body>
+</html>
